@@ -24,6 +24,8 @@ class MyApp(ShowBase):
         self.Sentinal2 = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "Drone", 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet3, 1000, "Cloud", self.Ship)
         self.Sentinal3 = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "Drone", 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet5, 200, "MLB", self.Ship)
         self.Sentinal4 = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "Drone", 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet2, 1000, "Cloud", self.Ship)
+        self.Wanderer1 = spaceJamClasses.Wanderer(self.loader, "./Assets/DroneDefender/DroneDefender.obj", self.render, "Wanderer", 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Ship)
+        self.Wanderer2 = spaceJamClasses.Wanderer(self.loader, "./Assets/DroneDefender/DroneDefender.obj", self.render, "Wanderer", 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Ship, Vec3(1500, 1000, 400))
 
         self.CreateMoreOrbiters()
         self.pusher = CollisionHandlerPusher()

@@ -1,4 +1,5 @@
 from direct.showbase.ShowBase import ShowBase
+from direct.interval.IntervalGlobal import Sequence
 from panda3d.core import *
 from direct.task import Task
 from CollideObjectBase import *
@@ -260,3 +261,22 @@ class Orbiter(SphereCollideObject):
 
         self.modelNode.lookAt(self.staringAt.modelNode)
         return task.cont
+
+class Wanderer(SphereCollideObject):
+    numWanderers = 0
+
+    def __init__(self, loader: Loader, modelPath: str, parentNode: NodePath, modelName: str, scaleVec: Vec3, texPath: str, staringAt: Vec3, offset: Vec3 = Vec3(0, 0, 0)):
+        super(Wanderer, self).__init__(loader, modelPath, parentNode, modelName, Vec3(0, 0, 0), 3.2)
+        self.modelNode.setScale(scaleVec)
+        tex = loader.loadTexture(texPath)
+        self.modelNode.setTexture(tex, 1)
+        self.staringAt = staringAt
+        Wanderer.numWanderers += 1
+
+        posInterval0 = self.modelNode.posInterval(20, Vec3(300, 6000, 500) + offset, startPos = Vec3(0, 0, 0) + offset)
+        posInterval1 = self.modelNode.posInterval(20, Vec3(700, -2000, 100) + offset, startPos = Vec3(300, 6000, 500) + offset)
+        posInterval2 = self.modelNode.posInterval(20, Vec3(0, -900, -1400) + offset, startPos = Vec3(700, -2000, 100) + offset)
+
+        self.travelRoute = Sequence(posInterval0, posInterval1, posInterval2, name = "Traveler" + str(Wanderer.numWanderers))
+
+        self.travelRoute.loop()
