@@ -240,6 +240,7 @@ class Orbiter(SphereCollideObject):
         self.orbitRadius = orbitRadius
         self.staringAt = staringAt
         Orbiter.numOrbits += 1
+        self.orbitIndex = Orbiter.numOrbits
         self.cloudClock= 0
         self.taskFlag = "Traveler-" + str(Orbiter.numOrbits)
         taskMgr.add(self.Orbit, self.taskFlag)
@@ -247,7 +248,7 @@ class Orbiter(SphereCollideObject):
 
     def Orbit(self, task):
         if self.orbitType == "MLB":
-            positionVec = defensePaths.BaseballSeams(task.time * Orbiter.velocity, self.numOrbits, 2.0)
+            positionVec = defensePaths.BaseballSeams(task.time * Orbiter.velocity + self.orbitIndex, self.numOrbits, 2.0)
             self.modelNode.setPos(positionVec * self.orbitRadius + self.orbitObject.modelNode.getPos())
 
         elif self.orbitType == "Cloud":
