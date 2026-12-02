@@ -28,7 +28,7 @@ class MyApp(ShowBase):
         self.pusher = CollisionHandlerPusher()
         self.pusher.addCollider(self.Ship.collisionNode, self.Ship.modelNode)
         self.cTrav.addCollider(self.Ship.collisionNode, self.pusher)
-        self.cTrav.showCollisions(self.render)
+        #self.cTrav.showCollisions(self.render)
 
 
         fullCycle = 60

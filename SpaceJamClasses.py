@@ -220,7 +220,7 @@ class Missile(SphereCollideObject):
         Missile.cNodes[nodeName] = self.collisionNode
         # We retrieve the solid for our collisionNode.
         Missile.collisionSolids[nodeName] = self.collisionNode.node().getSolid(0)
-        Missile.cNodes[nodeName].show()
+        #Missile.cNodes[nodeName].show()
         print("Fire torpedo #" + str(Missile.missileCount))
 
 class Orbiter(SphereCollideObject):
