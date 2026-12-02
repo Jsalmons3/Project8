@@ -86,7 +86,7 @@ class MyApp(ShowBase):
 
     def CreateMoreOrbiters(self):
         self.ExtraSentinels = []
-        for i in range(50):
+        for i in range(20):
             drone = spaceJamClasses.Orbiter(self.loader,self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "ExtraMLB-" + str(i), 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet4, 400, "MLB", self.Ship)
             self.ExtraSentinels.append(drone)
 
@@ -94,7 +94,7 @@ class MyApp(ShowBase):
             drone = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "ExtraCloud-" + str(i), 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet3, 1000, "Cloud", self.Ship)
             self.ExtraSentinels.append(drone)
 
-        for i in range(50):
+        for i in range(20):
             drone = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "ExtraMLB5-" + str(i), 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet5, 200, "MLB", self.Ship)
             self.ExtraSentinels.append(drone)
 

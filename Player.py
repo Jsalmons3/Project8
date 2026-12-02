@@ -1,10 +1,11 @@
 from CollideObjectBase import SphereCollideObject
-from panda3d.core import Loader, NodePath, Vec3, CollisionHandlerEvent, TransparencyAttrib, Point2, Point3
+from panda3d.core import Loader, NodePath, Vec3, CollisionHandlerEvent, TransparencyAttrib, Point2, Point3, Shader, TextNode
 from direct.task.Task import TaskManager
 from typing import Callable
 from direct.task import Task
 from SpaceJamClasses import Missile, Drone
 from direct.gui.OnscreenImage import OnscreenImage, TransparencyAttrib
+from direct.gui.OnscreenText import OnscreenText
 from direct.interval.LerpInterval import LerpFunc, LerpPosInterval, LerpHprInterval, LerpColorScaleInterval
 from direct.interval.IntervalGlobal import Sequence, Parallel, Func
 from direct.particles.ParticleEffect import ParticleEffect
@@ -64,6 +65,10 @@ class Spaceship(SphereCollideObject):
         self.shieldActive = False
         self.shieldBlink = None
         self.SetupShield()
+        self.lockCooldownStart = 0
+        self.shieldCooldownStart = 0
+        self.SetupCooldownHUD()
+        self.taskMgr.add(self.UpdateCooldownHUD, 'updateCooldownHud',)
         
         
     def Fire(self):
@@ -360,6 +365,7 @@ class Spaceship(SphereCollideObject):
             return
 
         self.autoLockReady = False
+        self.lockCooldownStart = globalClock.getFrameTime()
         print("Tango spotted. Locking on:", nearestDrone.modelNode.getName())
 
         self.Hud.setPos(targetScreenPos.getX(), 0, targetScreenPos.getY())
@@ -449,6 +455,7 @@ class Spaceship(SphereCollideObject):
             self.shieldBlink = None
         self.shieldNode.hide()
         self.shieldActive = False
+        self.shieldCooldownStart = globalClock.getFrameTime()
         print("Forcefield down. Recharging...")
         self.taskMgr.doMethodLater(self.shieldCooldown, self.ResetShield, 'shield-reset')
         return Task.done
@@ -457,3 +464,59 @@ class Spaceship(SphereCollideObject):
         self.shieldReady = True
         print("Forcefield ready.")
         return Task.done
+
+    def SetupCooldownHUD(self):
+        vert = """
+        #version 120
+        varying vec2 uv;
+        void main() {
+            gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+            uv = gl_MultiTexCoord0.xy;
+        }
+        """
+        frag = """
+        #version 120
+        uniform sampler2D p3d_Texture0;
+        uniform float fill;
+        varying vec2 uv;
+        void main() {
+            vec4 c = texture2D(p3d_Texture0, uv);
+            float g = dot(c.rgb, vec3(0.299, 0.587, 0.114)) * 0.6;
+            vec4 dim = vec4(g, g, g, c.a * 0.7);
+            // uv.y = 0 is the bottom of the icon, so color fills upward
+            gl_FragColor = mix(dim, c, step(uv.y, fill));
+        }
+        """
+        shader = Shader.make(Shader.SL_GLSL, vert, frag)
+
+        self.lockIcon = OnscreenImage(image = "./Assets/Hud/missile_icon.png", parent = base.a2dBottomLeft, pos = Vec3(0.2, 0, 0.2), scale = 0.1)
+        self.shieldIcon = OnscreenImage(image = "./Assets/Hud/force-field.png", parent = base.a2dBottomLeft, pos = Vec3(0.45, 0, 0.2), scale = 0.1)
+
+        for icon in (self.lockIcon, self.shieldIcon):
+            icon.setTransparency(TransparencyAttrib.MAlpha)
+            icon.setShader(shader)
+            icon.setShaderInput("fill", 1.0)
+
+        self.lockLabel = OnscreenText(text = "[G]", parent = base.a2dBottomLeft, pos = (0.2, 0.03), scale = 0.07, fg = (1, 1, 1, 1), shadow = (0, 0, 0, 1), align = TextNode.ACenter, mayChange = False)
+        self.shieldLabel = OnscreenText(text = "[X]", parent = base.a2dBottomLeft, pos = (0.45, 0.03), scale = 0.07, fg = (1, 1, 1, 1), shadow = (0, 0, 0, 1), align = TextNode.ACenter, mayChange = False)
+
+    def UpdateCooldownHUD(self, task):
+        now = globalClock.getFrameTime()
+
+        # Auto-lock: ramps up from the moment it was fired
+        if self.autoLockReady:
+            lockFill = 1.0
+        else:
+            lockFill = min(1.0, (now - self.lockCooldownStart) / self.autoLockCooldown)
+
+        # Shield: stays empty while active, then ramps up during the recharge
+        if self.shieldActive:
+            shieldFill = 0.0
+        elif self.shieldReady:
+            shieldFill = 1.0
+        else:
+            shieldFill = min(1.0, (now - self.shieldCooldownStart) / self.shieldCooldown)
+
+        self.lockIcon.setShaderInput("fill", lockFill)
+        self.shieldIcon.setShaderInput("fill", shieldFill)
+        return Task.cont
