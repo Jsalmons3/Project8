@@ -1,5 +1,5 @@
 from CollideObjectBase import SphereCollideObject
-from panda3d.core import Loader, NodePath, Vec3, CollisionHandlerEvent, TransparencyAttrib
+from panda3d.core import Loader, NodePath, Vec3, CollisionHandlerEvent, TransparencyAttrib, Point2, Point3
 from direct.task.Task import TaskManager
 from typing import Callable
 from direct.task import Task
@@ -327,16 +327,33 @@ class Spaceship(SphereCollideObject):
 
         nearestDrone = None
         shortestDistance = float('inf')
+        targetScreenPos = None
 
         for drone in Drone.droneList:
+            if drone.modelNode.isEmpty():
+                continue
+
             if not self.render.isAncestorOf(drone.modelNode):
                 continue
 
-            distance = (drone.modelNode.getPos(self.render) - self.modelNode.getPos(self.render)).length()
+            cameraPos = self.camera.getRelativePoint(self.render, drone.modelNode.getPos(self.render))
+
+            if cameraPos.getY() <= 0:
+                continue
+
+            screenPos = Point2()
+            if not self.camLens.project(cameraPos, screenPos):
+                continue
+
+            if abs(screenPos.getX()) > 1 or abs(screenPos.getY()) > 1:
+                continue
+
+            distance = screenPos.length()
 
             if distance < shortestDistance:
                 shortestDistance = distance
                 nearestDrone = drone
+                targetScreenPos = screenPos
 
         if nearestDrone is None:
             print("No drones in sight")
@@ -344,6 +361,8 @@ class Spaceship(SphereCollideObject):
 
         self.autoLockReady = False
         print("Tango spotted. Locking on:", nearestDrone.modelNode.getName())
+
+        self.Hud.setPos(targetScreenPos.getX(), 0, targetScreenPos.getY())
 
         aim = self.render.getRelativeVector(self.modelNode, Vec3.forward())
         aim.normalize()

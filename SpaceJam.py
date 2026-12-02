@@ -47,6 +47,8 @@ class MyApp(ShowBase):
         self.disableMouse()
         self.camera.reparentTo(self.Ship.modelNode)
         self.camera.setFluidPos(0, 1, 0)
+        self.Ship.camera = self.camera
+        self.Ship.camLens = self.camLens
         self.Ship.SetKeyBindings()
 
     def DrawBaseballSeams(self, centralObject, droneName, step, numSeams, radius = 1):
