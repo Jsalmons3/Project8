@@ -242,6 +242,7 @@ class Orbiter(SphereCollideObject):
         self.cloudClock= 0
         self.taskFlag = "Traveler-" + str(Orbiter.numOrbits)
         taskMgr.add(self.Orbit, self.taskFlag)
+        
 
     def Orbit(self, task):
         if self.orbitType == "MLB":

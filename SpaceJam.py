@@ -25,6 +25,7 @@ class MyApp(ShowBase):
         self.Sentinal3 = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "Drone", 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet5, 200, "MLB", self.Ship)
         self.Sentinal4 = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "Drone", 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet2, 1000, "Cloud", self.Ship)
 
+        self.CreateMoreOrbiters()
         self.pusher = CollisionHandlerPusher()
         self.pusher.addCollider(self.Ship.collisionNode, self.Ship.modelNode)
         self.cTrav.addCollider(self.Ship.collisionNode, self.pusher)
@@ -80,6 +81,24 @@ class MyApp(ShowBase):
         unitVec.normalize()
         position = unitVec * radius * 250 + centralObject.modelNode.getPos()
         spaceJamClasses.Drone(self.loader, "./Assets/DroneDefender/DroneDefender.obj", self.render, droneName, "./Assets/DroneDefender/octotoad1_auv.png", position, 5)
+
+    def CreateMoreOrbiters(self):
+        self.ExtraSentinels = []
+        for i in range(20):
+            drone = spaceJamClasses.Orbiter(self.loader,self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "ExtraMLB-" + str(i), 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet4, 400, "MLB", self.Ship)
+            self.ExtraSentinels.append(drone)
+
+        for i in range(20):
+            drone = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "ExtraCloud-" + str(i), 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet3, 1000, "Cloud", self.Ship)
+            self.ExtraSentinels.append(drone)
+
+        for i in range(20):
+            drone = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "ExtraMLB5-" + str(i), 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet5, 200, "MLB", self.Ship)
+            self.ExtraSentinels.append(drone)
+
+        for i in range(20):
+            drone = spaceJamClasses.Orbiter(self.loader, self.taskMgr, "./Assets/DroneDefender/DroneDefender.obj", self.render, "ExtraCloud2-" + str(i), 6.0, "./Assets/DroneDefender/octotoad1_auv.png", self.Planet2, 1000, "Cloud", self.Ship)
+            self.ExtraSentinels.append(drone)
         
 app = MyApp()
 app.SetupScene()
